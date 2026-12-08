@@ -25,19 +25,26 @@ jobs:
     runs-on: self-hosted
     permissions:
       contents: read
+      id-token: write
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       # Only configure AWS and push on push to main, not on PRs
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials (OIDC)
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          role-session-name: GitHubActions-ECR-EKS-TF-Role
+
+        # Verify that AWS recognizes the assumed IAM role
+      - name: Verify AWS identity
+        if: github.event_name == 'push'
+        run: |
+          aws sts get-caller-identity
 
       - name: Login to Amazon ECR
         if: github.event_name == 'push'
