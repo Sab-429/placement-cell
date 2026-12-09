@@ -113,7 +113,7 @@ resource "aws_route_table_association" "private" {
 
 resource "aws_security_group" "cluster" {
   name        = "${var.project_name}-${var.environment}-cluster-sg"
-  description = "EKS control plane — allows HTTPS from anywhere and all outbound"
+  description = "EKS control plane - allows HTTPS from anywhere and all outbound"
   vpc_id      = aws_vpc.this.id
 
   ingress {
@@ -134,7 +134,7 @@ resource "aws_security_group" "cluster" {
 
 resource "aws_security_group" "node" {
   name        = "${var.project_name}-${var.environment}-node-sg"
-  description = "EKS worker nodes — kubelet, pod-to-pod, and control-plane comms"
+  description = "EKS worker nodes - kubelet, pod-to-pod, and control-plane comms"
   vpc_id      = aws_vpc.this.id
 
   # Nodes talk to each other freely (pod networking).
@@ -174,7 +174,7 @@ resource "aws_security_group" "node" {
 
 resource "aws_security_group" "rds" {
   name        = "${var.project_name}-${var.environment}-rds-sg"
-  description = "RDS PostgreSQL — allow from worker nodes only"
+  description = "RDS PostgreSQL - allow from worker nodes only"
   vpc_id      = aws_vpc.this.id
 
   ingress {
@@ -195,7 +195,7 @@ resource "aws_security_group" "rds" {
 
 resource "aws_security_group" "redis" {
   name        = "${var.project_name}-${var.environment}-redis-sg"
-  description = "ElastiCache Redis — allow from worker nodes only"
+  description = "ElastiCache Redis - allow from worker nodes only"
   vpc_id      = aws_vpc.this.id
 
   ingress {
@@ -216,7 +216,7 @@ resource "aws_security_group" "redis" {
 
 resource "aws_security_group" "efs" {
   name        = "${var.project_name}-${var.environment}-efs-sg"
-  description = "EFS — allow NFS from worker nodes only"
+  description = "EFS - allow NFS from worker nodes only"
   vpc_id      = aws_vpc.this.id
 
   ingress {

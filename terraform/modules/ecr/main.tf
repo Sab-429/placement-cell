@@ -23,23 +23,11 @@ resource "aws_ecr_lifecycle_policy" "this" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 10 tagged images"
+        description  = "Keep last 10 images regardless of tag status"
         selection = {
-          tagStatus     = "tagged"
-          tagPrefixList = ["v", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-          countType     = "imageCountMoreThan"
-          countNumber   = 10
-        }
-        action = { type = "expire" }
-      },
-      {
-        rulePriority = 2
-        description  = "Remove untagged images older than 7 days (keeps cache layer)"
-        selection = {
-          tagStatus   = "untagged"
-          countType   = "sinceImagePushed"
-          countUnit   = "days"
-          countNumber = 7
+          tagStatus   = "any"
+          countType   = "imageCountMoreThan"
+          countNumber = 10
         }
         action = { type = "expire" }
       }

@@ -6,7 +6,7 @@ resource "aws_db_subnet_group" "this" {
 resource "aws_db_instance" "this" {
   identifier       = "${var.project_name}-${var.environment}-db"
   engine           = "postgres"
-  engine_version   = "16.4"
+  engine_version   = "16.16"
   instance_class   = var.instance_class
   allocated_storage = var.allocated_storage
   db_name          = var.db_name
