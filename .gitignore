@@ -78,3 +78,11 @@ kind
 *.crt
 id_rsa*
 service-account*.json
+
+# ── Terraform ───────────────────────────────────────────────────────────
+.terraform/
+*.tfstate
+*.tfstate.backup
+terraform.tfvars
+terraform.tfvars.*
+.terraform.lock.hcl

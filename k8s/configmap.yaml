@@ -10,12 +10,12 @@ data:
   FRONTEND_URL: "https://sabyasachisaha.portal.in"
   APP_URL: "https://sabyasachisaha.portal.in"
 
-  # ── Database (Neon PostgreSQL) ──────────────────────────────────────
-  DB_HOST: "ep-wispy-unit-bdvha26j-pooler.c-8.us-east-2.aws.neon.tech"
+  # ── Database (AWS RDS PostgreSQL) ──────────────────────────────────────
+  DB_HOST: "<RDS_ENDPOINT_FROM_TERRAFORM>"
   DB_PORT: "5432"
-  DB_USER: "neondb_owner"
-  DB_NAME: "neondb"
-  DB_SSLMODE: "require"
+  DB_USER: "portaladmin"
+  DB_NAME: "placement"
+  DB_SSLMODE: "disable"
 
   # ── Redis ───────────────────────────────────────────────────────────
   REDIS_URL: "redis://redis-service:6379/0"
