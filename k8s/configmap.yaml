@@ -4,27 +4,40 @@ metadata:
   name: placement-config
   namespace: placement
 data:
-  # ── App ─────────────────────────────────────────────────────────────
-  APP_ENV: "production"
-  PORT: "8080"
+  # ── App ──────────────────────────────────────────────────────────────────
+  APP_ENV:      "production"
+  PORT:         "8080"
   FRONTEND_URL: "https://sabyasachisaha.portal.in"
-  APP_URL: "https://sabyasachisaha.portal.in"
+  APP_URL:      "https://sabyasachisaha.portal.in"
 
-  # ── Database (AWS RDS PostgreSQL) ──────────────────────────────────────
-  DB_HOST: "<RDS_ENDPOINT_FROM_TERRAFORM>"
-  DB_PORT: "5432"
-  DB_USER: "portaladmin"
-  DB_NAME: "placement"
-  DB_SSLMODE: "disable"
+  # ── Database (AWS RDS PostgreSQL — active) ────────────────────────────────
+  # DB_HOST and DB_PASSWORD live in placement-secrets (not here).
+  # To switch to Neon: update DB_HOST, DB_USER, DB_NAME, DB_PASSWORD in
+  # placement-secrets and set DB_SSLMODE=require, then:
+  #   kubectl rollout restart deployment/api deployment/worker -n placement
+  DB_PORT:    "5432"
+  DB_USER:    "portaladmin"
+  DB_NAME:    "placement"
+  DB_SSLMODE: "require"
 
-  # ── Redis ───────────────────────────────────────────────────────────
-  REDIS_URL: "redis://redis-service:6379/0"
+  # ── Neon DB values (reference — kept here as comments for quick swap) ─────
+  # DB_PORT:    "5432"
+  # DB_USER:    "neondb_owner"
+  # DB_NAME:    "neondb"
+  # DB_SSLMODE: "require"
+  # (DB_HOST and DB_PASSWORD must be updated in placement-secrets)
 
-  # ── JWT ─────────────────────────────────────────────────────────────
+  # ── Redis (AWS ElastiCache — active) ─────────────────────────────────────
+  # REDIS_URL lives in placement-secrets (contains the ElastiCache endpoint).
+  REDIS_PORT: "6379"
+  REDIS_DB:   "0"
+
+  # ── JWT ───────────────────────────────────────────────────────────────────
   JWT_EXPIRY_HOURS: "72"
 
-  # ── Storage (container path, shared via EFS) ────────────────────────
+  # ── Storage (shared via EFS PVC) ──────────────────────────────────────────
   STORAGE_PATH: "/app/storage"
 
-  # ── Email ───────────────────────────────────────────────────────────
+  # ── Email (Resend API) ────────────────────────────────────────────────────
+  # RESEND_API_KEY lives in placement-secrets — never stored here.
   EMAIL_FROM: "Auth <auth@sabyasachisaha.portal.in>"

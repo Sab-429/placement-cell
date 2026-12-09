@@ -26,18 +26,29 @@ resource "aws_eip" "nat" {
 }
 
 resource "aws_nat_gateway" "this" {
-  count             = length(var.availability_zones)
-  allocation_id     = aws_eip.nat[count.index].id
-  subnet_id         = aws_subnet.public[count.index].id
+  count         = length(var.availability_zones)
+  allocation_id = aws_eip.nat[count.index].id
+  subnet_id     = aws_subnet.public[count.index].id
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-nat-${count.index}"
+  }
 }
 
 resource "aws_subnet" "public" {
-  count             = length(var.public_subnet_cidrs)
-  vpc_id            = aws_vpc.this.id
-  cidr_block        = var.public_subnet_cidrs[count.index]
-  availability_zone = var.availability_zones[count.index]
+  count                   = length(var.public_subnet_cidrs)
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = var.public_subnet_cidrs[count.index]
+  availability_zone       = var.availability_zones[count.index]
   map_public_ip_on_launch = true
-  tags = { Name = "${var.project_name}-${var.environment}-public-${count.index}" }
+
+  tags = {
+    Name                                        = "${var.project_name}-${var.environment}-public-${count.index}"
+    # Required by AWS Load Balancer Controller to discover public subnets
+    # for internet-facing ALBs.
+    "kubernetes.io/role/elb"                    = "1"
+    "kubernetes.io/cluster/${var.project_name}-${var.environment}-cluster" = "shared"
+  }
 }
 
 resource "aws_subnet" "private" {
@@ -45,7 +56,14 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.this.id
   cidr_block        = var.private_subnet_cidrs[count.index]
   availability_zone = var.availability_zones[count.index]
-  tags = { Name = "${var.project_name}-${var.environment}-private-${count.index}" }
+
+  tags = {
+    Name                                        = "${var.project_name}-${var.environment}-private-${count.index}"
+    # Required by AWS Load Balancer Controller to discover private subnets
+    # for internal ALBs / NLBs.
+    "kubernetes.io/role/internal-elb"           = "1"
+    "kubernetes.io/cluster/${var.project_name}-${var.environment}-cluster" = "shared"
+  }
 }
 
 resource "aws_route_table" "public" {
@@ -64,7 +82,7 @@ resource "aws_route_table" "public" {
 }
 
 resource "aws_route_table" "private" {
-  count = length(var.availability_zones)
+  count  = length(var.availability_zones)
   vpc_id = aws_vpc.this.id
 
   route {
@@ -91,13 +109,15 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private[count.index].id
 }
 
+# ── Security Groups ──────────────────────────────────────────────────────────
+
 resource "aws_security_group" "cluster" {
   name        = "${var.project_name}-${var.environment}-cluster-sg"
-  description = "Security group for EKS cluster control plane"
+  description = "EKS control plane — allows HTTPS from anywhere and all outbound"
   vpc_id      = aws_vpc.this.id
 
   ingress {
-    description = "Allow HTTPS from anywhere"
+    description = "HTTPS API server"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
@@ -105,7 +125,6 @@ resource "aws_security_group" "cluster" {
   }
 
   egress {
-    description = "Allow all outbound"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -115,19 +134,37 @@ resource "aws_security_group" "cluster" {
 
 resource "aws_security_group" "node" {
   name        = "${var.project_name}-${var.environment}-node-sg"
-  description = "Security group for EKS worker nodes"
+  description = "EKS worker nodes — kubelet, pod-to-pod, and control-plane comms"
   vpc_id      = aws_vpc.this.id
 
+  # Nodes talk to each other freely (pod networking).
   ingress {
-    description = "Allow HTTPS from cluster SG"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
+    description = "Node-to-node all traffic"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    self        = true
+  }
+
+  # Control plane reaches kubelet on 10250.
+  ingress {
+    description     = "Control plane to kubelet"
+    from_port       = 10250
+    to_port         = 10250
+    protocol        = "tcp"
+    security_groups = [aws_security_group.cluster.id]
+  }
+
+  # Webhook traffic from control plane (e.g. admission controllers).
+  ingress {
+    description     = "Control plane webhooks"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
     security_groups = [aws_security_group.cluster.id]
   }
 
   egress {
-    description = "Allow all outbound"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -137,19 +174,18 @@ resource "aws_security_group" "node" {
 
 resource "aws_security_group" "rds" {
   name        = "${var.project_name}-${var.environment}-rds-sg"
-  description = "Security group for RDS"
+  description = "RDS PostgreSQL — allow from worker nodes only"
   vpc_id      = aws_vpc.this.id
 
   ingress {
-    description = "Allow PostgreSQL from node SG"
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
+    description     = "PostgreSQL from worker nodes"
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
     security_groups = [aws_security_group.node.id]
   }
 
   egress {
-    description = "Allow all outbound"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -159,19 +195,18 @@ resource "aws_security_group" "rds" {
 
 resource "aws_security_group" "redis" {
   name        = "${var.project_name}-${var.environment}-redis-sg"
-  description = "Security group for Redis"
+  description = "ElastiCache Redis — allow from worker nodes only"
   vpc_id      = aws_vpc.this.id
 
   ingress {
-    description = "Allow Redis from node SG"
-    from_port   = 6379
-    to_port     = 6379
-    protocol    = "tcp"
+    description     = "Redis from worker nodes"
+    from_port       = 6379
+    to_port         = 6379
+    protocol        = "tcp"
     security_groups = [aws_security_group.node.id]
   }
 
   egress {
-    description = "Allow all outbound"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -181,19 +216,18 @@ resource "aws_security_group" "redis" {
 
 resource "aws_security_group" "efs" {
   name        = "${var.project_name}-${var.environment}-efs-sg"
-  description = "Security group for EFS"
+  description = "EFS — allow NFS from worker nodes only"
   vpc_id      = aws_vpc.this.id
 
   ingress {
-    description = "Allow NFS from node SG"
-    from_port   = 2049
-    to_port     = 2049
-    protocol    = "tcp"
+    description     = "NFS from worker nodes"
+    from_port       = 2049
+    to_port         = 2049
+    protocol        = "tcp"
     security_groups = [aws_security_group.node.id]
   }
 
   egress {
-    description = "Allow all outbound"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"

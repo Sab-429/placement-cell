@@ -53,7 +53,7 @@ export default function CreateListing() {
     }
     setLoading(true)
     try {
-      await client.post('recruiter/listings', {
+      await client.post('/recruiter/listings', {
         title: form.title,
         type: form.type,
         job_type: form.job_type,

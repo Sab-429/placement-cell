@@ -64,10 +64,11 @@ logs/
 # ── Secrets & sensitive data (never commit to GitHub) ───────────────
 # (.env* and storage/ are ignored in the sections above.)
 
-# Kubernetes secrets (secrets.yaml.template already contains real credentials)
+# ── Kubernetes secrets (never commit a filled-in copy) ────────────────
 k8s/secrets.yaml
 k8s/secrets.yaml.*
-k8s/*secrets*
+# keep secrets.yaml.template — it has no values, only instructions
+!k8s/secrets.yaml.template
 
 # Standalone binaries / CLI tools (not source code)
 kind
@@ -79,10 +80,12 @@ kind
 id_rsa*
 service-account*.json
 
-# ── Terraform ───────────────────────────────────────────────────────────
+# ── Terraform ─────────────────────────────────────────────────────────
 .terraform/
 *.tfstate
 *.tfstate.backup
+# terraform.tfvars holds real passwords — never commit it
+# terraform.tfvars.example (no real values) is committed intentionally
 terraform.tfvars
-terraform.tfvars.*
+terraform/terraform.tfvars
 .terraform.lock.hcl

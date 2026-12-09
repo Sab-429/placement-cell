@@ -5,9 +5,10 @@ resource "aws_elasticache_subnet_group" "this" {
 
 resource "aws_elasticache_replication_group" "this" {
   replication_group_id       = "${var.project_name}-${var.environment}-redis"
-  description          = "Redis for placement portal"
+  description                = "Redis for placement portal"
   engine                     = "redis"
   node_type                  = var.node_type
+  num_cache_clusters         = 1
   port                       = var.port
   subnet_group_name          = aws_elasticache_subnet_group.this.name
   security_group_ids         = var.security_groups

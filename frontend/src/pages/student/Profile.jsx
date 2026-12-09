@@ -196,7 +196,7 @@ export default function StudentProfile() {
   const [loading, setLoading] = useState(!cached);
   const [activeTab, setActiveTab] = useState("basic");
 
-  const abortRef = useRef(null);
+  const abortRef = useRef(new AbortController());
 
   const {
     register,
@@ -219,7 +219,8 @@ export default function StudentProfile() {
     if (!userId) return;
 
     const cacheKey = `profile_${userId}`;
-    const controller = new AbortController();
+    abortRef.current.abort();
+    abortRef.current = new AbortController();
 
     const fetchProfile = async () => {
       try {
@@ -261,7 +262,7 @@ export default function StudentProfile() {
     };
     fetchProfile();
 
-    return () => controller.abort();
+    return () => abortRef.current.abort();
   }, [reset, userId]);
 
   // ── Core save function — sends everything to the backend ───

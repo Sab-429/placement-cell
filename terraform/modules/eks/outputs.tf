@@ -7,5 +7,10 @@ output "cluster_endpoint" {
 }
 
 output "oidc_provider_url" {
-  value = aws_eks_cluster.this.identity[0].oidc[0].issuer
+  # Strip the https:// prefix — IAM condition keys expect the bare URL.
+  value = trimprefix(aws_eks_cluster.this.identity[0].oidc[0].issuer, "https://")
+}
+
+output "oidc_provider_arn" {
+  value = aws_iam_openid_connect_provider.eks.arn
 }

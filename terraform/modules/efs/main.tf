@@ -1,5 +1,8 @@
 resource "aws_efs_file_system" "this" {
-  creation_token = "${var.project_name}-${var.environment}-efs"
+  creation_token   = "${var.project_name}-${var.environment}-efs"
+  performance_mode = "generalPurpose"
+  throughput_mode  = "bursting"
+
   tags = { Environment = var.environment, Project = var.project_name }
 }
 
@@ -10,4 +13,10 @@ resource "aws_efs_mount_target" "this" {
   security_groups = var.security_groups
 }
 
-output "dns_name" { value = aws_efs_file_system.this.dns_name }
+output "dns_name" {
+  value = aws_efs_file_system.this.dns_name
+}
+
+output "file_system_id" {
+  value = aws_efs_file_system.this.id
+}

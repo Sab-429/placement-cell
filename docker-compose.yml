@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER:     portal
-      POSTGRES_PASSWORD: StrongPass123!
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local_only}
       POSTGRES_DB:       placement
     ports:
       - "5432:5432"   # so local `go run` / worker can reach Postgres

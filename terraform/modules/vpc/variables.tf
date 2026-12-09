@@ -18,18 +18,15 @@ variable "availability_zones" {
   default = ["ap-south-1a", "ap-south-1b"]
 }
 
-variable "nat_gateway_count" {
-  type    = number
-  default = 1
-}
-
 variable "tags" {
   type    = map(string)
   default = {}
 }
+
 variable "project_name" {
   type = string
 }
+
 variable "environment" {
   type = string
 }

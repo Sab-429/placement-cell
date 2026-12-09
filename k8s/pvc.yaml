@@ -1,0 +1,38 @@
+# Shared EFS PersistentVolume + PersistentVolumeClaim.
+# Both api and worker mount this at /app/storage.
+#
+# After terraform apply, patch the EFS file system ID:
+#   EFS_ID=$(terraform -chdir=../terraform output -raw efs_id)
+#   kubectl patch pv placement-efs-pv \
+#     -p "{\"spec\":{\"csi\":{\"volumeHandle\":\"${EFS_ID}\"}}}"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: placement-efs-pv
+spec:
+  capacity:
+    storage: 50Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: efs-sc
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: "EFS_FILE_SYSTEM_ID_PLACEHOLDER"
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: placement-storage-pvc
+  namespace: placement
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: efs-sc
+  resources:
+    requests:
+      storage: 50Gi
+  volumeName: placement-efs-pv

@@ -139,15 +139,6 @@ def notify_recruiter_new_application(task: dict) -> None:
     )
     log.info('Recruiter %s notified about new application from %s', recruiter_email, student_name)
 
-    _send(
-        to        = recruiter_email,
-        subject   = f'New application: {student_name} applied for {listing_title}',
-        html_body = html,
-    )
-    log.info(
-        'Recruiter notified: %s about %s',recruiter_email, student_name,
-    )
-
 
 def notify_student_status_change(task: dict) -> None:
     """

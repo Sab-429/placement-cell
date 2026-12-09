@@ -2,6 +2,15 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: placement
+
 ---
-# StorageClass removed — not needed for single-EC2 deployment with external PostgreSQL.
-# Storage uses hostPath at /var/lib/placement/storage on the EC2 host.
+# EFS StorageClass — used by api and worker PVCs for shared file storage.
+# Requires the aws-efs-csi-driver add-on to be installed on the cluster
+# (Terraform does this automatically via aws_eks_addon).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: efs-sc
+provisioner: efs.csi.aws.com
+volumeBindingMode: Immediate
+reclaimPolicy: Retain

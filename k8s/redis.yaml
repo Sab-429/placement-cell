@@ -1,49 +1,20 @@
+# ExternalName service pointing to the AWS ElastiCache Redis primary endpoint.
+# Pods use redis-service:6379 and Kubernetes resolves it to ElastiCache.
+#
+# Patch the externalName after terraform apply:
+#   REDIS_ENDPOINT=$(terraform -chdir=../terraform output -raw redis_primary_endpoint)
+#   kubectl patch svc redis-service -n placement \
+#     -p "{\"spec\":{\"externalName\":\"${REDIS_ENDPOINT}\"}}"
 apiVersion: v1
 kind: Service
 metadata:
   name: redis-service
   namespace: placement
+  annotations:
+    placement.io/managed-by: "terraform-elasticache"
 spec:
-  selector:
-    app: redis
+  type: ExternalName
+  externalName: "REDIS_PRIMARY_ENDPOINT_PLACEHOLDER"
   ports:
     - port: 6379
       targetPort: 6379
-  type: ClusterIP
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: redis
-  namespace: placement
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: redis
-  template:
-    metadata:
-      labels:
-        app: redis
-    spec:
-      containers:
-        - name: redis
-          image: redis:7-alpine
-          command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
-          ports:
-            - containerPort: 6379
-          resources:
-            requests:
-              memory: "128Mi"
-              cpu: "100m"
-            limits:
-              memory: "256Mi"
-              cpu: "250m"
-          volumeMounts:
-            - name: redis-data
-              mountPath: /data
-      volumes:
-        - name: redis-data
-          emptyDir: {}
-          # For production, replace emptyDir with a PVC (EBS)

@@ -8,6 +8,11 @@ spec:
   selector:
     matchLabels:
       app: worker
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
@@ -17,8 +22,8 @@ spec:
         - name: ecr-registry-secret
       containers:
         - name: worker
-          image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/placement-worker:${IMAGE_TAG}
-          imagePullPolicy: IfNotPresent
+          image: placement-worker
+          imagePullPolicy: Always
           envFrom:
             - configMapRef:
                 name: placement-config
@@ -30,13 +35,11 @@ spec:
           resources:
             requests:
               memory: "512Mi"
-              cpu: "250m"
+              cpu: "100m"
             limits:
               memory: "1Gi"
               cpu: "500m"
       volumes:
-        # Shared hostPath volume — same path as API deployment
         - name: storage
-          hostPath:
-            path: /var/lib/placement/storage
-            type: DirectoryOrCreate
+          persistentVolumeClaim:
+            claimName: placement-storage-pvc
