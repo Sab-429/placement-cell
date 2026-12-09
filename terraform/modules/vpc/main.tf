@@ -47,7 +47,7 @@ resource "aws_subnet" "public" {
     # Required by AWS Load Balancer Controller to discover public subnets
     # for internet-facing ALBs.
     "kubernetes.io/role/elb"                    = "1"
-    "kubernetes.io/cluster/${var.project_name}-${var.environment}-cluster" = "shared"
+    "kubernetes.io/cluster/${var.cluster_name}" = "shared"
   }
 }
 
@@ -62,7 +62,7 @@ resource "aws_subnet" "private" {
     # Required by AWS Load Balancer Controller to discover private subnets
     # for internal ALBs / NLBs.
     "kubernetes.io/role/internal-elb"           = "1"
-    "kubernetes.io/cluster/${var.project_name}-${var.environment}-cluster" = "shared"
+    "kubernetes.io/cluster/${var.cluster_name}" = "shared"
   }
 }
 

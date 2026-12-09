@@ -30,3 +30,8 @@ variable "project_name" {
 variable "environment" {
   type = string
 }
+
+variable "cluster_name" {
+  description = "EKS cluster name — used in subnet tags so the AWS Load Balancer Controller can discover subnets."
+  type        = string
+}
