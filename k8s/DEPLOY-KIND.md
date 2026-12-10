@@ -9,7 +9,7 @@ Your ECR images are built and pushed by GitHub Actions CI:
 - ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/placement-worker:<IMAGE_TAG>   → Worker
 - ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/placement-frontend:<IMAGE_TAG> → Frontend
 
-Your domain: **https://sabyasachisaha.in**
+Your domain: **https://portal.sabyasachisaha.in**
 Your DB: host=postgres-service (K8s), port=5432, user=portal, password=<your-db-password>, dbname=placement
 
 ---
@@ -199,9 +199,9 @@ kubectl get ingress -n placement
 ## Step 8: Access the Application
 
 ### Option A: Via Domain (requires DNS)
-1. Create a DNS record: `sabyasachisaha.in` → your EC2 **public IP**
-2. Visit: **https://sabyasachisaha.in/**
-3. API health: **https://sabyasachisaha.in/api/health**
+1. Create a DNS record: `portal.sabyasachisaha.in` → your EC2 **public IP**
+2. Visit: **https://portal.sabyasachisaha.in/**
+3. API health: **https://portal.sabyasachisaha.in/api/health**
 
 ### Option B: Direct via EC2 IP (no DNS needed)
 ```bash
@@ -215,7 +215,7 @@ echo "API: http://$EC2_PUBLIC_IP/api/health"
 
 ## Step 9: HTTPS / SSL Certificate
 
-For HTTPS on `sabyasachisaha.in`:
+For HTTPS on `portal.sabyasachisaha.in`:
 
 1. Request a free certificate in AWS Certificate Manager (ACM)
 2. Or use Let's Encrypt with cert-manager on Kind

@@ -7,7 +7,7 @@ This guide covers the full deploy flow: Terraform → ECR → EKS → ArgoCD.
 - AWS CLI configured with an IAM user/role that has `AdministratorAccess` (or a scoped policy)
 - Terraform ≥ 1.5
 - `kubectl`, `helm` installed locally
-- Domain `sabyasachisaha.in` with DNS managed in Route 53 (or external DNS)
+- Domain `portal.sabyasachisaha.in` with DNS managed in Route 53 (or external DNS)
 
 ---
 
@@ -105,7 +105,7 @@ kubectl create secret generic placement-secrets \
   --from-literal=REDIS_URL="redis://${REDIS_ENDPOINT}:6379/0" \
   --from-literal=JWT_SECRET="$(openssl rand -hex 32)" \
   --from-literal=RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxx" \
-  --from-literal=EMAIL_FROM="Auth <auth@sabyasachisaha.in>"
+  --from-literal=EMAIL_FROM="Auth <auth@portal.sabyasachisaha.in>"
 ```
 
 ---
@@ -129,7 +129,7 @@ kubectl patch svc redis-service -n placement \
 ## 7. Issue an ACM certificate and patch ingress
 
 ```bash
-# Request a certificate (or import one) in ACM for sabyasachisaha.in
+# Request a certificate (or import one) in ACM for portal.sabyasachisaha.in
 # Then set the ARN in the ingress annotation before applying:
 ACM_ARN="arn:aws:acm:ap-south-1:<account-id>:certificate/<cert-id>"
 
@@ -171,5 +171,5 @@ kubectl get ingress -n placement   # ALB DNS name appears here after ~90 s
 kubectl get pvc -n placement       # placement-storage-pvc should be Bound
 ```
 
-Point `sabyasachisaha.in` to the ALB DNS name in Route 53 as a CNAME
+Point `portal.sabyasachisaha.in` to the ALB DNS name in Route 53 as a CNAME
 (or alias record if the domain is in Route 53).

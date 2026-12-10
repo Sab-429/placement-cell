@@ -62,5 +62,5 @@ STORAGE_PATH = os.getenv("STORAGE_PATH", "/app/storage")
 # ── Resend (email) ────────────────────────────────────────────────────────────
 # RESEND_API_KEY comes from placement-secrets — never hard-coded here.
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
-EMAIL_FROM     = os.getenv("EMAIL_FROM", "Auth <auth@sabyasachisaha.in>")
-APP_URL        = os.getenv("APP_URL", "https://sabyasachisaha.in")
+EMAIL_FROM     = os.getenv("EMAIL_FROM", "Auth <auth@portal.sabyasachisaha.in>")
+APP_URL        = os.getenv("APP_URL", "https://portal.sabyasachisaha.in")

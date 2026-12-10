@@ -7,8 +7,8 @@ data:
   # ── App ──────────────────────────────────────────────────────────────────
   APP_ENV:      "production"
   PORT:         "8080"
-  FRONTEND_URL: "https://sabyasachisaha.in"
-  APP_URL:      "https://sabyasachisaha.in"
+  FRONTEND_URL: "https://portal.sabyasachisaha.in"
+  APP_URL:      "https://portal.sabyasachisaha.in"
 
   # ── Database (AWS RDS PostgreSQL — active) ────────────────────────────────
   # DB_HOST and DB_PASSWORD live in placement-secrets (not here).
@@ -40,4 +40,4 @@ data:
 
   # ── Email (Resend API) ────────────────────────────────────────────────────
   # RESEND_API_KEY lives in placement-secrets — never stored here.
-  EMAIL_FROM: "Auth <auth@sabyasachisaha.in>"
+  EMAIL_FROM: "Auth <auth@portal.sabyasachisaha.in>"
