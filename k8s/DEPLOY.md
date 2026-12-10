@@ -9,7 +9,7 @@ Your ECR images are built and pushed by GitHub Actions CI:
 - ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/placement-worker:<IMAGE_TAG>   -> Worker
 - ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/placement-frontend:<IMAGE_TAG> -> Frontend
 
-Your domain: https://sabyasachisaha.portal.in
+Your domain: https://sabyasachisaha.in
 Your DB: host=postgres, port=5432, user=portal, password=<your-db-password>, dbname=placement
 
 ## Prerequisites
@@ -130,16 +130,16 @@ kubectl get ingress -n placement
 
 Wait a few minutes for the ALB to be provisioned, then:
 
-1. Create a DNS record for sabyasachisaha.portal.in pointing to the ALB DNS name
-2. Visit: https://sabyasachisaha.portal.in/
-3. API health: https://sabyasachisaha.portal.in/api/health
+1. Create a DNS record for sabyasachisaha.in pointing to the ALB DNS name
+2. Visit: https://sabyasachisaha.in/
+3. API health: https://sabyasachisaha.in/api/health
 
 ---
 
 ## Step 6: HTTPS / SSL certificate
 
 For HTTPS to work, request a free certificate in AWS Certificate Manager (ACM)
-for sabyasachisaha.portal.in in the same region as your EC2, then update
+for sabyasachisaha.in in the same region as your EC2, then update
 k8s/ingress.yaml:
 
 ```yaml
@@ -161,7 +161,7 @@ annotations:
 | k8s/api.yaml | Yes | Go API (your Docker Hub image) |
 | k8s/worker.yaml | Yes | Python worker (your Docker Hub image) |
 | k8s/frontend.yaml | Yes | React + Nginx (your Docker Hub image) |
-| k8s/ingress.yaml | Yes | ALB ingress for sabyasachisaha.portal.in |
+| k8s/ingress.yaml | Yes | ALB ingress for sabyasachisaha.in |
 
 ---
 
@@ -197,6 +197,6 @@ kubectl exec -it deployment/api -n placement -- ping -c 3 postgres
   api.yaml                # Backend API (ECR image, tag set by CI/CD)
   worker.yaml             # Worker (ECR image, tag set by CI/CD)
   frontend.yaml           # Frontend (ECR image, tag set by CI/CD)
-  ingress.yaml            # ALB ingress for sabyasachisaha.portal.in
+  ingress.yaml            # ALB ingress for sabyasachisaha.in
   DEPLOY.md               # This guide
 ```

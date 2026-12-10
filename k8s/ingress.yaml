@@ -9,7 +9,7 @@ metadata:
     alb.ingress.kubernetes.io/target-type:          ip
     alb.ingress.kubernetes.io/listen-ports:         '[{"HTTP":80},{"HTTPS":443}]'
     alb.ingress.kubernetes.io/ssl-redirect:         "443"
-    # Set to your ACM certificate ARN after issuing a cert for sabyasachisaha.portal.in
+    # Set to your ACM certificate ARN after issuing a cert for sabyasachisaha.in
     alb.ingress.kubernetes.io/certificate-arn:      "ACM_CERTIFICATE_ARN_PLACEHOLDER"
     alb.ingress.kubernetes.io/healthcheck-path:     "/api/health"
     alb.ingress.kubernetes.io/healthcheck-interval: "15"
@@ -18,7 +18,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: sabyasachisaha.portal.in
+    - host: sabyasachisaha.in
       http:
         paths:
           - path: /api
